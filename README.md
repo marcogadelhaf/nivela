@@ -10,6 +10,26 @@
 
 O **Nivela** ajusta a inclinação de um projetor usando um **servo motor** e um **sensor MPU6050**. O ESP32 cria a própria rede Wi-Fi e serve uma página web: pelo celular você acompanha o ângulo em tempo real, escolhe o modo de operação e move o projetor manualmente.
 
+## Sumário
+
+- [Motivação](#motivação)
+- [Funcionando](#funcionando)
+- [Interface](#interface)
+- [Funcionalidades](#funcionalidades)
+- [Como funciona](#como-funciona)
+- [Funcionamento mecânico](#funcionamento-mecânico)
+- [Materiais](#materiais)
+- [Ligações](#ligações)
+- [Instalação](#instalação)
+- [Como usar](#como-usar)
+- [Configuração](#configuração)
+- [Endpoints HTTP](#endpoints-http)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Editando a interface](#editando-a-interface)
+- [Solução de problemas](#solução-de-problemas)
+- [Próximos passos](#próximos-passos)
+- [Licença](#licença)
+
 ## Motivação
 
 O grupo percebeu a **grande quantidade de projetores defeituosos na faculdade**. Substituir esses equipamentos ou contratar o conserto tem um custo alto.
@@ -36,24 +56,6 @@ Daí veio a ideia do Nivela: encontrar um meio **economicamente mais atrativo** 
 
 </div>
 
-## Sumário
-
-- [Motivação](#motivação)
-- [Funcionando](#funcionando)
-- [Interface](#interface)
-- [Funcionalidades](#funcionalidades)
-- [Como funciona](#como-funciona)
-- [Materiais](#materiais)
-- [Ligações](#ligações)
-- [Instalação](#instalação)
-- [Como usar](#como-usar)
-- [Configuração](#configuração)
-- [Endpoints HTTP](#endpoints-http)
-- [Estrutura do projeto](#estrutura-do-projeto)
-- [Editando a interface](#editando-a-interface)
-- [Solução de problemas](#solução-de-problemas)
-- [Licença](#licença)
-
 ## Funcionalidades
 
 - **Rede própria:** o ESP32 funciona como ponto de acesso Wi-Fi, sem precisar de roteador.
@@ -67,7 +69,7 @@ Daí veio a ideia do Nivela: encontrar um meio **economicamente mais atrativo** 
 ## Como funciona
 
 ```
- MPU6050 ──I²C──► ESP32 ──PWM──► Servo ──► Projetor
+ MPU6050 ──I²C──► ESP32 ──PWM──► Servo ──fio de aço──► Projetor
                     │
                  Wi-Fi (AP)
                     │
@@ -79,6 +81,21 @@ Daí veio a ideia do Nivela: encontrar um meio **economicamente mais atrativo** 
 3. **Modos automáticos:** a cada 500 ms, se o ângulo estiver fora da tolerância (±0,5°), o servo anda um passo em direção ao alvo.
 4. **Interface web:** a página é servida pelo próprio ESP32 e consulta o ângulo pela rota `/pitch`.
 
+## Funcionamento mecânico
+
+<img src="docs/img/montagem.jpg" width="260" align="right" alt="Montagem do Nivela no suporte de teto">
+
+A inclinação é feita por um **fio de aço** ligado ao servo motor:
+
+1. O **servo** fica preso no alto do suporte de teto do projetor.
+2. Um **fio de aço** liga o braço do servo à parte de trás do projetor.
+3. Quando o servo gira, ele **puxa ou solta o fio**, e o projetor inclina em torno da articulação do próprio suporte.
+4. O **MPU6050**, preso ao projetor, mede o ângulo resultante e fecha a malha de controle nos modos automáticos.
+
+O fio de aço foi escolhido por ser **resistente, barato e não esticar** com o peso do projetor. Assim, cada passo do servo vira uma mudança de inclinação previsível. Também é uma solução simples de instalar em suportes que já existem.
+
+<br clear="right">
+
 ## Materiais
 
 | Qtd. | Componente | Observação |
@@ -87,6 +104,7 @@ Daí veio a ideia do Nivela: encontrar um meio **economicamente mais atrativo** 
 | 1 | Módulo MPU6050 | Acelerômetro + giroscópio (GY-521) |
 | 1 | Servo motor | SG90/MG90S para projetores leves; MG996R para mais torque |
 | 1 | Fonte 5 V | Recomendado para alimentar o servo |
+| — | Fio de aço | Liga o braço do servo ao projetor e faz a inclinação |
 | — | Jumpers e protoboard | |
 
 ## Ligações
@@ -286,6 +304,14 @@ Verifique a alimentação de 5 V e o GND comum com o ESP32. Servos pequenos não
 
 A calibração foi feita com o projetor em movimento. Reinicie o ESP32 com tudo parado.
 </details>
+
+## Próximos passos
+
+O Nivela ainda está com **cara de protótipo**: a eletrônica fica exposta e os fios estão presos de forma provisória. Os próximos passos planejados são:
+
+- [ ] Deixar o acabamento mais bonito, com uma caixa (case) para a eletrônica
+- [ ] Organizar e esconder a fiação no suporte
+- [ ] Melhorar a fixação do servo e do fio de aço
 
 ## Licença
 
