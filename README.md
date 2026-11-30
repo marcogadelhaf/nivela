@@ -27,7 +27,6 @@ O **Nivela** ajusta a inclinação de um projetor usando um **servo motor** e um
 - [Estrutura do projeto](#estrutura-do-projeto)
 - [Editando a interface](#editando-a-interface)
 - [Solução de problemas](#solução-de-problemas)
-- [Próximos passos](#próximos-passos)
 - [Equipe](#equipe)
 - [Licença](#licença)
 
@@ -305,14 +304,6 @@ Verifique a alimentação de 5 V e o GND comum com o ESP32. Servos pequenos não
 
 A calibração foi feita com o projetor em movimento. Reinicie o ESP32 com tudo parado.
 </details>
-
-## Próximos passos
-
-O Nivela ainda está com **cara de protótipo**: a eletrônica fica exposta e os fios estão presos de forma provisória. Os próximos passos planejados são:
-
-- [ ] Deixar o acabamento mais bonito, com uma caixa (case) para a eletrônica
-- [ ] Organizar e esconder a fiação no suporte
-- [ ] Melhorar a fixação do servo e do fio de aço
 
 ## Equipe
 
