@@ -4,11 +4,7 @@
 
 **Nivelamento de projetor com ESP32, controlado pelo celular**
 
-![ESP32](https://img.shields.io/badge/ESP32-Arduino-3b82f6?logo=espressif&logoColor=white)
-![MPU6050](https://img.shields.io/badge/sensor-MPU6050-22d3ee)
-![Servo](https://img.shields.io/badge/atuador-servo-34d399)
-![Wi-Fi](https://img.shields.io/badge/Wi--Fi-Access%20Point-8b5cf6)
-![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-lightgrey)
+![ESP32](https://img.shields.io/badge/ESP32-Arduino-3b82f6?logo=espressif&logoColor=white) ![MPU6050](https://img.shields.io/badge/sensor-MPU6050-22d3ee) ![Servo](https://img.shields.io/badge/atuador-servo-34d399) ![Wi-Fi](https://img.shields.io/badge/Wi--Fi-Access%20Point-8b5cf6) ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-lightgrey)
 
 </div>
 
