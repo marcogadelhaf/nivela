@@ -1,64 +1,274 @@
-# Nivela
+<div align="center">
 
-Controle de nivelamento de projetor com **ESP32**, sensor **MPU6050** e **servo motor**, operado pelo celular através de uma página web servida pelo próprio ESP32.
+# NIVELA
+
+**Nivelamento de projetor com ESP32, controlado pelo celular**
+
+![ESP32](https://img.shields.io/badge/ESP32-Arduino-3b82f6?logo=espressif&logoColor=white)
+![MPU6050](https://img.shields.io/badge/sensor-MPU6050-22d3ee)
+![Servo](https://img.shields.io/badge/atuador-servo-34d399)
+![Wi-Fi](https://img.shields.io/badge/Wi--Fi-Access%20Point-8b5cf6)
+![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-lightgrey)
+
+</div>
+
+O **Nivela** ajusta a inclinação de um projetor usando um **servo motor** e um **sensor MPU6050**. O ESP32 cria a própria rede Wi-Fi e serve uma página web: pelo celular você acompanha o ângulo em tempo real, escolhe o modo de operação e move o projetor manualmente.
+
+<div align="center">
 
 | Modo manual | Modo automático |
-| --- | --- |
-| ![Interface no modo manual](docs/img/interface-nova-manual.png) | ![Interface no modo automático](docs/img/interface-nova-auto.png) |
+| :---: | :---: |
+| <img src="docs/img/interface-nova-manual.png" width="280" alt="Interface no modo manual"> | <img src="docs/img/interface-nova-auto.png" width="280" alt="Interface no modo automático"> |
+
+</div>
+
+## Sumário
+
+- [Funcionalidades](#funcionalidades)
+- [Como funciona](#como-funciona)
+- [Materiais](#materiais)
+- [Ligações](#ligações)
+- [Instalação](#instalação)
+- [Como usar](#como-usar)
+- [Configuração](#configuração)
+- [Endpoints HTTP](#endpoints-http)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Editando a interface](#editando-a-interface)
+- [Solução de problemas](#solução-de-problemas)
+- [Licença](#licença)
+
+## Funcionalidades
+
+- **Rede própria:** o ESP32 funciona como ponto de acesso Wi-Fi, sem precisar de roteador.
+- **Inclinação ao vivo:** um medidor mostra o ângulo (pitch) do projetor, atualizado a cada 0,6 s.
+- **Três modos:** Manual, Automático Alto e Automático Médio.
+- **Controle manual:** botões Subir/Descer movem o servo em passos de 5°, sem recarregar a página.
+- **Bloqueio de segurança:** os botões do servo ficam bloqueados nos modos automáticos.
+- **Status de conexão:** indicador Online/Offline mostra se o ESP32 está respondendo.
+- **Interface responsiva:** pensada para celular, funciona também no computador.
 
 ## Como funciona
 
-1. O ESP32 cria uma rede Wi-Fi própria (`Projetor`, senha `12345678`).
-2. Ao ligar, o MPU6050 é calibrado e o ângulo inicial (pitch) é registrado.
-3. Conectado à rede, abra `http://192.168.4.1` no navegador.
-4. Escolha o modo:
-   - **Manual** — sobe/desce o servo em passos de 5°.
-   - **Automático Alto** — move o servo até atingir o ângulo alto configurado.
-   - **Automático Médio** — move o servo de volta ao ângulo inicial.
-
-A página mostra a inclinação em tempo real (consultando `/pitch`) e bloqueia os botões do servo fora do modo manual.
-
-## Estrutura
-
 ```
-firmware/nivela/
-  nivela.ino      # lógica: sensor, filtro complementar, servo e servidor web
-  controle.h      # página HTML/CSS/JS da interface (PROGMEM)
-web/
-  preview.html    # prévia da interface para abrir no navegador, sem ESP32
-tools/
-  gerar_preview.py  # gera web/preview.html a partir do controle.h
-docs/img/         # capturas de tela
+ MPU6050 ──I²C──► ESP32 ──PWM──► Servo ──► Projetor
+                    │
+                 Wi-Fi (AP)
+                    │
+                 Celular  ◄── página web (http://192.168.4.1)
 ```
 
-## Hardware
+1. **Calibração:** ao ligar, o ESP32 faz 200 leituras do giroscópio para calcular o offset e 200 leituras do acelerômetro para registrar o **ângulo inicial**. Deixe o projetor parado nesse momento.
+2. **Leitura do ângulo:** a cada 50 ms, o pitch é calculado com um **filtro complementar** (98% giroscópio + 2% acelerômetro), que junta a resposta rápida do giroscópio com a estabilidade do acelerômetro.
+3. **Modos automáticos:** a cada 500 ms, se o ângulo estiver fora da tolerância (±0,5°), o servo anda um passo em direção ao alvo.
+4. **Interface web:** a página é servida pelo próprio ESP32 e consulta o ângulo pela rota `/pitch`.
 
-| Componente | Ligação |
+## Materiais
+
+| Qtd. | Componente | Observação |
+| :---: | --- | --- |
+| 1 | ESP32 DevKit | Qualquer placa ESP32 compatível com Arduino |
+| 1 | Módulo MPU6050 | Acelerômetro + giroscópio (GY-521) |
+| 1 | Servo motor | SG90/MG90S para projetores leves; MG996R para mais torque |
+| 1 | Fonte 5 V | Recomendado para alimentar o servo |
+| — | Jumpers e protoboard | |
+
+## Ligações
+
+<div align="center">
+<img src="docs/img/ligacoes.svg" width="640" alt="Diagrama de ligações">
+</div>
+
+| MPU6050 | ESP32 |
 | --- | --- |
-| MPU6050 | I²C — SDA no GPIO 21, SCL no GPIO 22 (padrão do ESP32) |
-| Servo | Sinal no GPIO 13 |
+| VCC | 3V3 |
+| GND | GND |
+| SDA | GPIO 21 |
+| SCL | GPIO 22 |
 
-## Compilando
-
-Na Arduino IDE (ou `arduino-cli`):
-
-1. Instale o pacote de placas **esp32** (Espressif).
-2. Instale as bibliotecas **MPU6050** (Electronic Cats / I2Cdevlib) e **ESP32Servo**.
-3. Abra `firmware/nivela/nivela.ino`, selecione sua placa ESP32 e faça o upload.
-
-## Endpoints
-
-| Rota | Ação |
+| Servo | Ligação |
 | --- | --- |
-| `/` | Página de controle |
-| `/manual`, `/autoAlto`, `/autoMedio` | Troca o modo |
-| `/up`, `/down` | Move o servo (somente no modo manual) |
-| `/pitch` | Ângulo atual em texto puro |
+| Sinal (laranja) | GPIO 13 do ESP32 |
+| 5V (vermelho) | Fonte 5 V |
+| GND (marrom) | GND da fonte **e** GND do ESP32 |
+
+> [!IMPORTANT]
+> O GND da fonte do servo precisa estar ligado ao GND do ESP32. Sem o terra comum, o servo não entende o sinal de controle.
+
+> [!TIP]
+> Fixe o MPU6050 no projetor (ou na base que inclina junto com ele). O sensor precisa medir a inclinação do próprio projetor.
+
+## Instalação
+
+### 1. Preparar a Arduino IDE
+
+1. Instale a [Arduino IDE](https://www.arduino.cc/en/software).
+2. Em **Arquivo → Preferências → URLs adicionais de gerenciadores de placas**, adicione:
+   ```
+   https://espressif.github.io/arduino-esp32/package_esp32_index.json
+   ```
+3. Em **Ferramentas → Placa → Gerenciador de placas**, instale **esp32** (Espressif Systems).
+
+### 2. Instalar as bibliotecas
+
+Em **Ferramentas → Gerenciar bibliotecas**, instale:
+
+| Biblioteca | Autor |
+| --- | --- |
+| `MPU6050` | Electronic Cats |
+| `ESP32Servo` | Kevin Harrington |
+
+`Wire`, `WiFi` e `WebServer` já vêm com o pacote do ESP32.
+
+### 3. Enviar o código
+
+1. Baixe este repositório (**Code → Download ZIP**) ou clone:
+   ```bash
+   git clone https://github.com/marcogadelhaf/nivela.git
+   ```
+2. Abra `firmware/nivela/nivela.ino` na Arduino IDE. O arquivo `controle.h` abre junto, em outra aba.
+3. Selecione a placa (ex.: **ESP32 Dev Module**) e a porta USB.
+4. Clique em **Carregar**.
+5. Abra o **Monitor Serial** em 115200 baud. Deve aparecer:
+   ```
+   WiFi criado!
+   192.168.4.1
+   Servidor HTTP iniciado!
+   ```
+
+<details>
+<summary>Usando <code>arduino-cli</code></summary>
+
+```bash
+arduino-cli core install esp32:esp32
+arduino-cli lib install "MPU6050" "ESP32Servo"
+arduino-cli compile --fqbn esp32:esp32:esp32 firmware/nivela
+arduino-cli upload  --fqbn esp32:esp32:esp32 -p /dev/ttyUSB0 firmware/nivela
+```
+
+</details>
+
+## Como usar
+
+1. Ligue o ESP32 com o projetor parado e espere cerca de 2 s (calibração).
+2. No celular, conecte na rede Wi-Fi **`Projetor`** (senha **`12345678`**).
+3. Abra **http://192.168.4.1** no navegador.
+4. Escolha um modo:
+
+| Modo | O que faz |
+| --- | --- |
+| **Manual** | Você controla o servo com os botões **Subir** e **Descer** (5° por toque). |
+| **Automático Alto** | O servo sobe até o ângulo alto configurado (`pitchAlto`). |
+| **Automático Médio** | O servo desce até voltar ao ângulo registrado na calibração. |
+
+> [!TIP]
+> No celular, use **Adicionar à tela inicial** para abrir o Nivela como se fosse um app.
+
+## Configuração
+
+Os parâmetros ficam no começo de `firmware/nivela/nivela.ino`:
+
+| Variável | Padrão | Descrição |
+| --- | --- | --- |
+| `ssid` | `"Projetor"` | Nome da rede Wi-Fi criada pelo ESP32 |
+| `password` | `"12345678"` | Senha da rede (mínimo de 8 caracteres) |
+| `servoPin` | `13` | Pino de sinal do servo |
+| `angulo` | `90` | Posição inicial do servo (0–180°) |
+| `passo` | `5` | Graus por movimento do servo |
+| `tolerancia` | `0.5` | Margem de erro dos modos automáticos (°) |
+| `delayMov` | `500` | Intervalo mínimo entre movimentos automáticos (ms) |
+| `pitchAlto` | `91` | Ângulo alvo do modo Automático Alto (°) |
+| `alpha` | `0.98` | Peso do giroscópio no filtro complementar |
+| `dt` | `0.05` | Intervalo do loop usado no filtro (s) |
+
+> [!WARNING]
+> Troque a senha padrão `12345678` antes de usar o projeto em locais públicos.
+
+## Endpoints HTTP
+
+| Rota | Método | Resposta | Ação |
+| --- | --- | --- | --- |
+| `/` | GET | HTML | Página de controle |
+| `/manual` | GET | 303 → `/` | Ativa o modo Manual |
+| `/autoAlto` | GET | 303 → `/` | Ativa o modo Automático Alto |
+| `/autoMedio` | GET | 303 → `/` | Ativa o modo Automático Médio |
+| `/up` | GET | 303 → `/` | Sobe o servo um passo (só no modo Manual) |
+| `/down` | GET | 303 → `/` | Desce o servo um passo (só no modo Manual) |
+| `/pitch` | GET | texto | Ângulo atual com 2 casas decimais, ex.: `3.27` |
+
+## Estrutura do projeto
+
+```
+nivela/
+├── firmware/
+│   └── nivela/
+│       ├── nivela.ino        # sensor, filtro, servo, Wi-Fi e rotas HTTP
+│       └── controle.h        # interface web (HTML/CSS/JS em PROGMEM)
+├── web/
+│   └── preview.html          # prévia da interface, abre sem o ESP32
+├── tools/
+│   └── gerar_preview.py      # gera web/preview.html a partir do controle.h
+├── docs/
+│   └── img/                  # capturas de tela e diagrama de ligações
+├── LICENSE
+└── README.md
+```
 
 ## Editando a interface
 
-A interface fica em `firmware/nivela/controle.h`. Depois de alterá-la, gere a prévia e abra `web/preview.html` no navegador:
+A página fica em `firmware/nivela/controle.h`, dentro de uma *raw string* (`R"rawliteral( ... )rawliteral"`). Ao montar a página, o `handleRoot()` troca os marcadores abaixo:
+
+| Marcador | Valor |
+| --- | --- |
+| `{{NOME_MODO}}` | `MANUAL`, `AUTOMÁTICO ALTO` ou `AUTOMÁTICO MÉDIO` |
+| `{{CLASSE_MANUAL}}`, `{{CLASSE_ALTO}}`, `{{CLASSE_MEDIO}}` | `" on"` no modo ativo |
+| `{{CLASSE_SERVO}}` | `" off"` quando os botões do servo devem ficar bloqueados |
+
+Para ver as mudanças sem gravar no ESP32, gere a prévia e abra `web/preview.html` no navegador:
 
 ```bash
 python3 tools/gerar_preview.py
 ```
+
+A prévia simula o ESP32 (ângulo, botões e troca de modo) no próprio navegador.
+
+## Solução de problemas
+
+<details>
+<summary><b>A rede "Projetor" não aparece</b></summary>
+
+Confira no Monitor Serial (115200 baud) se apareceu `WiFi criado!`. Se a placa reinicia sozinha, a fonte pode estar fraca: alimente o servo por uma fonte 5 V separada.
+</details>
+
+<details>
+<summary><b>A página não abre</b></summary>
+
+Confirme que o celular está conectado na rede `Projetor` e acesse `http://192.168.4.1` (com `http`, não `https`). Alguns celulares trocam para os dados móveis quando a rede não tem internet: desative os dados móveis ou escolha "manter conexão".
+</details>
+
+<details>
+<summary><b>O indicador fica "Offline"</b></summary>
+
+O navegador não está recebendo resposta de `/pitch`. Verifique a conexão Wi-Fi e se o ESP32 continua ligado.
+</details>
+
+<details>
+<summary><b>O ângulo fica em 0 ou não muda</b></summary>
+
+O MPU6050 não está respondendo. Verifique SDA no GPIO 21, SCL no GPIO 22, VCC em 3V3 e o GND.
+</details>
+
+<details>
+<summary><b>O servo treme ou não se move</b></summary>
+
+Verifique a alimentação de 5 V e o GND comum com o ESP32. Servos pequenos não aguentam projetores pesados: use um modelo com mais torque.
+</details>
+
+<details>
+<summary><b>O ângulo vai mudando sozinho com o tempo</b></summary>
+
+A calibração foi feita com o projetor em movimento. Reinicie o ESP32 com tudo parado.
+</details>
+
+## Licença
+
+Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" font-family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+  <rect width="760" height="360" rx="18" fill="#0d1117"/>
+  <g font-size="13" fill="#e6edf3">
+    <!-- ESP32 -->
+    <rect x="290" y="60" width="180" height="240" rx="12" fill="#161b22" stroke="#3b82f6" stroke-width="2"/>
+    <text x="380" y="92" text-anchor="middle" font-size="17" font-weight="700">ESP32</text>
+    <g fill="#8b949e" font-size="12">
+      <text x="302" y="140">3V3</text><text x="302" y="170">GND</text><text x="302" y="200">GPIO 21 (SDA)</text><text x="302" y="230">GPIO 22 (SCL)</text>
+      <text x="458" y="170" text-anchor="end">GND</text><text x="458" y="230" text-anchor="end">GPIO 13</text>
+    </g>
+    <!-- MPU6050 -->
+    <rect x="40" y="100" width="150" height="150" rx="12" fill="#161b22" stroke="#22d3ee" stroke-width="2"/>
+    <text x="115" y="128" text-anchor="middle" font-size="16" font-weight="700">MPU6050</text>
+    <g fill="#8b949e" font-size="12">
+      <text x="178" y="145" text-anchor="end">VCC</text><text x="178" y="175" text-anchor="end">GND</text><text x="178" y="205" text-anchor="end">SDA</text><text x="178" y="235" text-anchor="end">SCL</text>
+    </g>
+    <!-- Servo -->
+    <rect x="570" y="120" width="150" height="130" rx="12" fill="#161b22" stroke="#34d399" stroke-width="2"/>
+    <text x="645" y="148" text-anchor="middle" font-size="16" font-weight="700">Servo</text>
+    <g fill="#8b949e" font-size="12">
+      <text x="582" y="175">GND (marrom)</text><text x="582" y="205">5V (vermelho)</text><text x="582" y="235">Sinal (laranja)</text>
+    </g>
+    <!-- Fonte -->
+    <rect x="570" y="290" width="150" height="44" rx="10" fill="#161b22" stroke="#fbbf24" stroke-width="2"/>
+    <text x="645" y="317" text-anchor="middle" font-size="13" font-weight="600">Fonte 5V (+ / GND)</text>
+  </g>
+  <g fill="none" stroke-width="2.5" stroke-linecap="round">
+    <path d="M190 141 H298" stroke="#f87171"/>
+    <path d="M190 171 H298" stroke="#8b949e"/>
+    <path d="M190 201 H298" stroke="#22d3ee"/>
+    <path d="M190 231 H298" stroke="#a78bfa"/>
+    <path d="M462 171 H574" stroke="#8b949e"/>
+    <path d="M462 231 H574" stroke="#fbbf24"/>
+    <path d="M574 201 H552 V305 H570" stroke="#f87171"/>
+    <path d="M570 322 H528 V171" stroke="#8b949e"/>
+  </g>
+  <text x="380" y="30" text-anchor="middle" fill="#8b949e" font-size="13">Diagrama de ligações · GND comum entre ESP32, servo e fonte</text>
+</svg>
