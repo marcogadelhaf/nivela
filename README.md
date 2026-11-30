@@ -10,6 +10,24 @@
 
 O **Nivela** ajusta a inclinação de um projetor usando um **servo motor** e um **sensor MPU6050**. O ESP32 cria a própria rede Wi-Fi e serve uma página web: pelo celular você acompanha o ângulo em tempo real, escolhe o modo de operação e move o projetor manualmente.
 
+## Motivação
+
+O grupo percebeu a **grande quantidade de projetores defeituosos na faculdade**. Substituir esses equipamentos ou contratar o conserto tem um custo alto.
+
+Daí veio a ideia do Nivela: encontrar um meio **economicamente mais atrativo** para resolver o problema, usando componentes simples e baratos (ESP32, sensor MPU6050 e um servo motor) para controlar e nivelar o projetor.
+
+## Funcionando
+
+<div align="center">
+
+<a href="docs/video/nivela-funcionamento.mp4"><img src="docs/img/demo.gif" width="640" alt="Nivela ajustando um projetor instalado no teto"></a>
+
+<sub>Projetor instalado no teto sendo nivelado pelo Nivela (vídeo acelerado 2×). <a href="docs/video/nivela-funcionamento.mp4">Ver vídeo completo</a></sub>
+
+</div>
+
+## Interface
+
 <div align="center">
 
 | Modo manual | Modo automático |
@@ -20,6 +38,9 @@ O **Nivela** ajusta a inclinação de um projetor usando um **servo motor** e um
 
 ## Sumário
 
+- [Motivação](#motivação)
+- [Funcionando](#funcionando)
+- [Interface](#interface)
 - [Funcionalidades](#funcionalidades)
 - [Como funciona](#como-funciona)
 - [Materiais](#materiais)
@@ -204,7 +225,8 @@ nivela/
 ├── tools/
 │   └── gerar_preview.py      # gera web/preview.html a partir do controle.h
 ├── docs/
-│   └── img/                  # capturas de tela e diagrama de ligações
+│   ├── img/                  # capturas de tela, GIF e diagrama de ligações
+│   └── video/                # vídeo do projeto funcionando
 ├── LICENSE
 └── README.md
 ```
