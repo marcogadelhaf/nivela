@@ -318,7 +318,7 @@ O Nivela ainda está com **cara de protótipo**: a eletrônica fica exposta e os
 
 <table>
   <tr>
-    <td align="center"><a href="https://github.com/marcogadelhaf"><img src="https://github.com/marcogadelhaf.png" width="100" height="100" alt="Marco"><br><sub><b>Marco</b></sub></a></td>
+    <td align="center"><a href="https://github.com/marcogadelhaf"><img src="https://github.com/marcogadelhaf.png" width="100" height="100" alt="Marco Gadelha"><br><sub><b>Marco Gadelha</b></sub></a></td>
     <td align="center"><a href="https://github.com/cauaaz"><img src="https://github.com/cauaaz.png" width="100" height="100" alt="Cauã Victor"><br><sub><b>Cauã Victor</b></sub></a></td>
     <td align="center"><a href="https://github.com/kennethdanielmoura"><img src="https://github.com/kennethdanielmoura.png" width="100" height="100" alt="Kenneth Daniel"><br><sub><b>Kenneth Daniel</b></sub></a></td>
   </tr>
